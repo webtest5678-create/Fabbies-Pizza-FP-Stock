@@ -1,0 +1,1307 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inventory Management</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #ff6f00;
+      --primary-dark: #e65100;
+      --secondary: #4a148c;
+      --light: #f5f5f5;
+      --dark: #212121;
+      --success: #2e7d32;
+      --warning: #ff8f00;
+      --danger: #c62828;
+      --gray: #757575;
+      --card-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #fafafa;
+      color: var(--dark);
+      line-height: 1.6;
+    }
+    
+    .container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+      padding: 1.5rem;
+      max-width: 1600px;
+      margin: 0 auto;
+    }
+    
+    .card {
+      background: white;
+      padding: 1.5rem;
+      border-radius: 10px;
+      box-shadow: var(--card-shadow);
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    
+    .search-container {
+      margin-bottom: 1rem;
+    }
+    
+    .stock-summary {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+      padding: 1rem;
+      background: #f5f5f5;
+      border-radius: 8px;
+    }
+    
+    .stock-summary-item {
+      text-align: center;
+      flex: 1;
+    }
+    
+    .stock-summary-value {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+    
+    .stock-summary-label {
+      font-size: 0.8rem;
+      color: var(--gray);
+    }
+    
+    button {
+      padding: 0.5rem 1rem;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+    
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    
+    button.primary {
+      background: var(--primary);
+      color: white;
+    }
+    
+    button.primary:hover:not(:disabled) {
+      background: var(--primary-dark);
+    }
+    
+    button.secondary {
+      background: var(--secondary);
+      color: white;
+    }
+    
+    button.secondary:hover:not(:disabled) {
+      background: #38006b;
+    }
+    
+    button.success {
+      background: var(--success);
+      color: white;
+    }
+    
+    button.success:hover:not(:disabled) {
+      background: #1b5e20;
+    }
+    
+    button.danger {
+      background: var(--danger);
+      color: white;
+    }
+    
+    button.danger:hover:not(:disabled) {
+      background: #8e0000;
+    }
+    
+    button.small {
+      padding: 0.25rem 0.5rem;
+      font-size: 0.8rem;
+    }
+    
+    input, select {
+      padding: 0.75rem;
+      border: 1px solid #e0e0e0;
+      border-radius: 6px;
+      width: 100%;
+      margin-bottom: 1rem;
+      font-family: inherit;
+      transition: all 0.3s ease;
+    }
+    
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(255, 111, 0, 0.2);
+    }
+    
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 1rem;
+    }
+    
+    th, td {
+      padding: 0.75rem;
+      text-align: left;
+      border-bottom: 1px solid #e0e0e0;
+    }
+    
+    th {
+      background: #f5f5f5;
+      font-weight: 500;
+      color: var(--dark);
+    }
+    
+    tr:hover {
+      background: #f9f9f9;
+    }
+    
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.5rem;
+      border-radius: 50px;
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+    
+    .success {
+      background: #e8f5e9;
+      color: var(--success);
+    }
+    
+    .badge-warning {
+      background: #fff8e1;
+      color: var(--warning);
+    }
+    
+    .badge-danger {
+      background: #ffebee;
+      color: var(--danger);
+    }
+    
+    .scrollable {
+      overflow-y: auto;
+      flex-grow: 1;
+      max-height: calc(100vh - 300px);
+    }
+    
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 100;
+      justify-content: center;
+      align-items: center;
+    }
+    
+    .modal-content {
+      background: white;
+      padding: 2rem;
+      border-radius: 10px;
+      width: 90%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+    
+    .close-modal {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--gray);
+    }
+    
+    .form-group {
+      margin-bottom: 1rem;
+    }
+    
+    .form-label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+    }
+    
+    .action-buttons {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    
+    .action-buttons button {
+      flex: 1;
+    }
+    
+    .order-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .order-qty {
+      min-width: 30px;
+      text-align: center;
+    }
+    
+    .custom-qty-input {
+      width: 60px;
+      padding: 0.25rem;
+      text-align: center;
+      margin: 0 0.25rem;
+    }
+    
+    .action-cell {
+      display: flex;
+      gap: 0.5rem;
+    }
+    
+    .daily-summary-text {
+      font-size: 1rem;
+      color: var(--gray);
+      background-color: var(--light);
+      padding: 1rem;
+      border-radius: 8px;
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+    
+    #notification {
+      display: none;
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      padding: 1rem;
+      background: #f44336;
+      color: white;
+      border-radius: 4px;
+      z-index: 200;
+    }
+    
+    @media (max-width: 768px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+      
+      .stock-summary {
+        flex-direction: column;
+        gap: 1rem;
+      }
+      
+      .action-buttons {
+        flex-direction: column;
+      }
+      
+      .action-cell {
+        flex-direction: column;
+      }
+    }
+    
+    @media (min-height: 800px) {
+      .scrollable {
+        max-height: calc(100vh - 200px);
+      }
+    }
+    
+    @media print {
+      @page {
+        margin: 0.75in;
+      }
+      body, #printModal {
+        background: white !important;
+        color: black !important;
+      }
+      .container, .modal:not(#printModal), .no-print {
+        display: none !important;
+      }
+      #printModal, .print-content {
+        display: block !important;
+        position: static !important;
+        top: auto !important;
+        left: auto !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        height: auto !important;
+        max-height: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        overflow: visible !important;
+      }
+      .print-content, .print-content * {
+        visibility: visible;
+      }
+      .print-content table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      .print-content th, .print-content td {
+        border: 1px solid #999;
+        padding: 8px;
+        text-align: left;
+      }
+      .print-content th {
+        background-color: #eee !important;
+      }
+      .print-content h2 {
+        padding-bottom: 20px;
+      }
+      .print-meta-projection {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="notification"></div>
+  <div class="container">
+    <!-- Inventory Card -->
+    <div class="card">
+      <div class="card-header">
+        <h2>FP Store Management</h2>
+        <button class="primary" onclick="openAddItemModal()" aria-label="Add new item">
+          <i class="fa-solid fa-plus"></i> Add Item
+        </button>
+      </div>
+      <div class="search-container">
+        <input type="text" id="inventorySearch" placeholder="Search inventory items..." aria-label="Search inventory">
+      </div>
+      <div class="stock-summary">
+        <div class="stock-summary-item">
+          <div class="stock-summary-value" id="totalItems">0</div>
+          <div class="stock-summary-label">Total Items</div>
+        </div>
+        <div class="stock-summary-item">
+          <div class="stock-summary-value" id="totalPrice">Rs 0.00</div>
+          <div class="stock-summary-label">Total Price</div>
+        </div>
+        <div class="stock-summary-item">
+          <div class="stock-summary-value" id="inStockItems">0</div>
+          <div class="stock-summary-label">In Stock</div>
+        </div>
+        <div class="stock-summary-item">
+          <div class="stock-summary-value" id="lowStockItems">0</div>
+          <div class="stock-summary-label">Low Stock</div>
+        </div>
+        <div class="stock-summary-item">
+          <div class="stock-summary-value" id="outOfStockItems">0</div>
+          <div class="stock-summary-label">Out of Stock</div>
+        </div>
+      </div>
+      <div class="scrollable">
+        <table id="inventoryTable">
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Category</th>
+              <th>Price</th>
+              <th>Stock</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+    
+    <!-- Demand Generation Card -->
+    <div class="card">
+      <div class="card-header">
+        <h2>Generate Demand</h2>
+      </div>
+      <div class="form-group">
+        <label for="demandDate" class="form-label">Date</label>
+        <input type="date" id="demandDate" aria-label="Demand date">
+      </div>
+      <div class="form-group">
+        <label for="demandDays" class="form-label">Projection Days</label>
+        <input type="number" id="demandDays" min="1" value="7" placeholder="Number of days to project" aria-label="Projection days">
+      </div>
+      <div class="search-container">
+        <input type="text" id="demandSearch" placeholder="Search items to add..." aria-label="Search demand items">
+      </div>
+      <div class="scrollable">
+        <div id="selectedItemsList"></div>
+        <table id="demandTable">
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Current Stock</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="action-buttons">
+        <button class="success" onclick="saveDemandAsPDF()" aria-label="Save and add to daily demand">
+          <i class="fa-solid fa-file-pdf"></i> Save & Add to Daily
+        </button>
+        <button class="secondary" onclick="printDemand()" aria-label="Print and add to daily demand">
+          <i class="fa-solid fa-print"></i> Print & Add to Daily
+        </button>
+      </div>
+    </div>
+
+    <!-- Daily Demand Summary Card -->
+    <div class="card">
+      <div class="card-header">
+        <h2>Daily Demand Summary</h2>
+      </div>
+      <div class="daily-summary-text">
+        Total unique items demanded today: <strong id="dailyTotalCount">0</strong>
+      </div>
+      <p style="font-size: 0.9rem; color: var(--gray); margin-bottom: 1.5rem;">
+        This section accumulates all demands generated today. The data is saved in your browser for 24 hours.
+      </p>
+      <div class="action-buttons" style="flex-direction: column; gap: 1rem;">
+        <button class="primary" onclick="printTotalDailyDemand()" aria-label="Print total daily demand">
+          <i class="fa-solid fa-print"></i> Print Total Day Demand
+        </button>
+        <button class="secondary" onclick="openEditDailyDemandModal()" aria-label="Edit daily demand">
+          <i class="fa-solid fa-edit"></i> Edit Daily Demand
+        </button>
+        <button class="danger" onclick="clearDailyDemand()" aria-label="Clear daily demand">
+          <i class="fa-solid fa-trash"></i> Clear Daily Demand
+        </button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Add/Edit Item Modal -->
+  <div class="modal" id="itemModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="itemModalTitle">Add New Item</h2>
+        <button class="close-modal" onclick="closeModal('itemModal')" aria-label="Close add/edit item modal">×</button>
+      </div>
+      <form id="itemForm" onsubmit="handleItemFormSubmit(event)">
+        <input type="hidden" id="itemId">
+        <div class="form-group">
+          <label for="itemName" class="form-label">Item Name</label>
+          <input type="text" id="itemName" required aria-label="Item name">
+        </div>
+        <div class="form-group">
+          <label for="itemCategory" class="form-label">Category</label>
+          <input type="text" id="itemCategory" required aria-label="Item category">
+        </div>
+        <div class="form-group">
+          <label for="itemPrice" class="form-label">Price (Rs)</label>
+          <input type="number" id="itemPrice" min="0" step="0.01" required aria-label="Item price">
+        </div>
+        <div class="form-group">
+          <label for="itemStock" class="form-label">Stock Quantity</label>
+          <input type="number" id="itemStock" min="0" required aria-label="Stock quantity">
+        </div>
+        <div class="action-buttons">
+          <button type="button" class="danger" onclick="closeModal('itemModal')" aria-label="Cancel">Cancel</button>
+          <button type="submit" class="primary" aria-label="Save item">Save Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  
+  <!-- Delete Confirmation Modal -->
+  <div class="modal" id="deleteModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Confirm Deletion</h2>
+        <button class="close-modal" onclick="closeModal('deleteModal')" aria-label="Close delete confirmation modal">×</button>
+      </div>
+      <p id="deleteMessage">Are you sure you want to delete this item?</p>
+      <div class="action-buttons">
+        <button type="button" class="secondary" onclick="closeModal('deleteModal')" aria-label="Cancel deletion">Cancel</button>
+        <button type="button" class="danger" onclick="confirmDelete()" aria-label="Confirm deletion">Delete</button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Edit Daily Demand Modal -->
+  <div class="modal" id="editDailyDemandModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Edit Daily Demand</h2>
+        <button class="close-modal" onclick="closeModal('editDailyDemandModal')" aria-label="Close edit daily demand modal">×</button>
+      </div>
+      <div id="editDailyDemandList"></div>
+      <div class="action-buttons">
+        <button type="button" class="danger" onclick="closeModal('editDailyDemandModal')" aria-label="Cancel">Cancel</button>
+        <button type="button" class="primary" onclick="saveDailyDemandChanges()" aria-label="Save daily demand changes">Save Changes</button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Print Modal -->
+  <div class="modal" id="printModal">
+    <div class="modal-content print-content" style="max-width: 800px;">
+      <div class="modal-header no-print">
+        <h2 id="printModalTitle">Demand Report</h2>
+        <button class="close-modal no-print" onclick="closeModal('printModal')" aria-label="Close print modal">×</button>
+      </div>
+      <div id="printContent">
+        <h2 id="printReportTitle" style="text-align: center;">Store Demand Report</h2>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+          <div><strong>Date:</strong> <span id="printDate"></span></div>
+          <div class="print-meta-projection"><strong>Projection Days:</strong> <span id="printDays"></span></div>
+        </div>
+        <table style="width: 100%; border-collapse: collapse; margin-bottom: 1rem;">
+          <thead>
+            <tr style="background: #f5f5f5;">
+              <th style="padding: 0.75rem; text-align: left; border-bottom: 1px solid #e0e0e0;">Item</th>
+              <th style="padding: 0.75rem; text-align: left; border-bottom: 1px solid #e0e0e0;">Category</th>
+              <th style="padding: 0.75rem; text-align: right; border-bottom: 1px solid #e0e0e0;">Quantity</th>
+            </tr>
+          </thead>
+          <tbody id="printTableBody"></tbody>
+        </table>
+        <div style="text-align: right; margin-top: 1rem;">
+          <div><strong>Generated on:</strong> <span id="printGenerated"></span></div>
+        </div>
+      </div>
+      <div class="no-print" style="text-align: center; margin-top: 1rem;">
+        <button class="primary" onclick="window.print()" aria-label="Print report">Print Report</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Include jsPDF and jspdf-autotable -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+  <script>
+    // Data
+    let menu = [
+      { id: 1, name: 'Cheese MF', category: 'Toppings and Cheese', price: 0, stock: 0 },
+      { id: 2, name: 'Cheese PRO', category: 'Toppings and Cheese', price: 0, stock: 0 },
+      { id: 3, name: 'Tikka Topping', category: 'Toppings and Cheese', price: 0, stock: 0 },
+      { id: 4, name: 'Fajita Topping', category: 'Toppings and Cheese', price: 0, stock: 0 },
+      { id: 5, name: 'Kabab Topping', category: 'Toppings and Cheese', price: 0, stock: 0 },
+      { id: 6, name: 'Zinger THAI', category: 'Chicken Items', price: 0, stock: 0 },
+      { id: 7, name: 'Chicken Wings', category: 'Chicken Items', price: 0, stock: 0 },
+      { id: 8, name: 'Pepperoni', category: 'Toppings and Cheese', price: 0, stock: 0 },
+      { id: 9, name: 'Chicken Sausages', category: 'Chicken Items', price: 0, stock: 0 },
+      { id: 10, name: 'Cheese Slice', category: 'Toppings and Cheese', price: 0, stock: 0 },
+      { id: 11, name: 'Chicken Nuggets', category: 'Chicken Items', price: 0, stock: 0 },
+      { id: 12, name: 'Chicken Petty', category: 'Chicken Items', price: 0, stock: 0 },
+      { id: 13, name: 'Chicken 9 Cut', category: 'Chicken Items', price: 0, stock: 0 },
+      { id: 14, name: 'Fries', category: 'Sides', price: 0, stock: 0 },
+      { id: 15, name: '345 ML Pepsi', category: 'Beverages', price: 0, stock: 0, packSize: 6 },
+      { id: 16, name: '500 ML Pepsi', category: 'Beverages', price: 0, stock: 0, packSize: 6 },
+      { id: 17, name: '1000 ML Pepsi', category: 'Beverages', price: 0, stock: 0, packSize: 6 },
+      { id: 18, name: '1500 ML Pepsi', category: 'Beverages', price: 0, stock: 0, packSize: 6 },
+      { id: 19, name: 'Mineral water (large)', category: 'Beverages', price: 0, stock: 0, packSize: 6 },
+      { id: 20, name: 'Tomato Ketchup Sachet 10g', category: 'Sauces and Condiments', price: 0, stock: 0 },
+      { id: 21, name: 'Chilli Ketchup Sachet 10g', category: 'Sauces and Condiments', price: 0, stock: 0 },
+      { id: 22, name: 'Chipotle Sauce', category: 'Sauces and Condiments', price: 0, stock: 0 },
+      { id: 23, name: 'Paprika Powder', category: 'Spices and Seasonings', price: 0, stock: 0 },
+      { id: 24, name: 'Mustard Paste', category: 'Sauces and Condiments', price: 0, stock: 0 },
+      { id: 25, name: 'Hot Sauce', category: 'Sauces and Condiments', price: 0, stock: 0 },
+      { id: 26, name: 'Chilli Sauce', category: 'Sauces and Condiments', price: 0, stock: 0 },
+      { id: 27, name: 'Peri Peri Hot sauce', category: 'Sauces and Condiments', price: 0, stock: 0 },
+      { id: 28, name: 'Tomato Paste', category: 'Sauces and Condiments', price: 0, stock: 0 },
+      { id: 29, name: 'Sriracha Sauce', category: 'Sauces and Condiments', price: 0, stock: 0 },
+      { id: 30, name: 'Cling Film 45cm Large Regular', category: 'Packaging', price: 0, stock: 0 },
+      { id: 31, name: 'Aluminum Foil Diamond Regular', category: 'Packaging', price: 0, stock: 0 },
+      { id: 32, name: 'Black Olives', category: 'Toppings and Cheese', price: 0, stock: 0 },
+      { id: 33, name: 'Jalapeno Tin', category: 'Toppings and Cheese', price: 0, stock: 0 },
+      { id: 34, name: 'Mushroom Tin', category: 'Toppings and Cheese', price: 0, stock: 0 },
+      { id: 35, name: 'Vinegar (Sirka)', category: 'Sauces and Condiments', price: 0, stock: 0 },
+      { id: 36, name: 'Sandwich Bread (Dawn)', category: 'Bakery', price: 0, stock: 0 },
+      { id: 37, name: 'Tortilla Bread', category: 'Bakery', price: 0, stock: 0 },
+      { id: 38, name: 'Black Seed Bun', category: 'Bakery', price: 0, stock: 0 },
+      { id: 39, name: 'Potato Burger Bun', category: 'Bakery', price: 0, stock: 0 },
+      { id: 40, name: 'Zinger Burger Buns', category: 'Bakery', price: 0, stock: 0 },
+      { id: 41, name: 'Macaroni Pasta', category: 'Pasta', price: 0, stock: 0 },
+      { id: 42, name: 'Penne Pasta (salanty)', category: 'Pasta', price: 0, stock: 0 },
+      { id: 43, name: 'Fatachino Pasta (Alfredo)', category: 'Pasta', price: 0, stock: 0 },
+      { id: 44, name: 'Egg', category: 'Ingredients', price: 0, stock: 0 },
+      { id: 45, name: 'Bread Crumbs', category: 'Ingredients', price: 0, stock: 0 },
+      { id: 46, name: 'Bamboo Stick', category: 'Packaging', price: 0, stock: 0 },
+      { id: 47, name: 'Wrap Paper', category: 'Packaging', price: 0, stock: 0 },
+      { id: 48, name: 'Butter Paper', category: 'Packaging', price: 0, stock: 0 },
+      { id: 49, name: 'Sweet Corn', category: 'Toppings and Cheese', price: 0, stock: 0 },
+      { id: 50, name: 'Sugar (Cheeni)', category: 'Ingredients', price: 0, stock: 0 },
+      { id: 51, name: 'Dalda Cooking Oil', category: 'Ingredients', price: 0, stock: 0 },
+      { id: 52, name: 'Nestle Nido', category: 'Ingredients', price: 0, stock: 0 },
+      { id: 53, name: 'Dough Bland', category: 'Ingredients', price: 0, stock: 0 },
+      { id: 54, name: 'Marination', category: 'Ingredients', price: 0, stock: 0 },
+      { id: 55, name: 'Breading Powder', category: 'Ingredients', price: 0, stock: 0 },
+      { id: 56, name: 'Chocolate Topping', category: 'Desserts', price: 0, stock: 0 },
+      { id: 57, name: 'Caramel Topping', category: 'Desserts', price: 0, stock: 0 },
+      { id: 58, name: 'Straw Paket', category: 'Packaging', price: 0, stock: 0 },
+      { id: 59, name: 'Lotus Biscuit', category: 'Desserts', price: 0, stock: 0 },
+      { id: 60, name: 'Lotus Cream', category: 'Desserts', price: 0, stock: 0 },
+      { id: 61, name: 'Oreo Biscuit', category: 'Desserts', price: 0, stock: 0 },
+      { id: 62, name: 'PineApple Slice', category: 'Toppings and Cheese', price: 0, stock: 0 },
+      { id: 63, name: 'Icing Sugar', category: 'Ingredients', price: 0, stock: 0 },
+      { id: 64, name: 'Disposable Glass + Lid', category: 'Packaging', price: 0, stock: 0 },
+      { id: 65, name: 'Disposable Spoon', category: 'Packaging', price: 0, stock: 0 },
+      { id: 66, name: 'Dip Sauce Paking', category: 'Packaging', price: 0, stock: 0 },
+      { id: 67, name: 'Surgical Cap', category: 'Supplies', price: 0, stock: 0 },
+      { id: 68, name: 'Tape', category: 'Supplies', price: 0, stock: 0 },
+      { id: 69, name: 'Olper Cream', category: 'Ingredients', price: 0, stock: 0 },
+      { id: 70, name: 'Olper Milk', category: 'Ingredients', price: 0, stock: 0 },
+      { id: 71, name: 'K.O.T Book', category: 'Supplies', price: 0, stock: 0 },
+      { id: 72, name: 'Thermal printer Roll', category: 'Supplies', price: 0, stock: 0 },
+      { id: 73, name: 'Honey', category: 'Ingredients', price: 0, stock: 0 },
+      { id: 74, name: 'Printed Tissue Box', category: 'Packaging', price: 0, stock: 0 },
+      { id: 75, name: 'Hygienic Tissue', category: 'Supplies', price: 0, stock: 0 },
+      { id: 76, name: 'Darah Mirch', category: 'Spices and Seasonings', price: 0, stock: 0 },
+      { id: 77, name: 'Adrak Powder', category: 'Spices and Seasonings', price: 0, stock: 0 },
+      { id: 78, name: 'Lehsan Powder', category: 'Spices and Seasonings', price: 0, stock: 0 },
+      { id: 79, name: 'White Paper', category: 'Supplies', price: 0, stock: 0 },
+      { id: 80, name: 'Black Paper', category: 'Supplies', price: 0, stock: 0 },
+      { id: 81, name: 'Chicken Powder', category: 'Spices and Seasonings', price: 0, stock: 0 },
+      { id: 82, name: 'Oregano Topping', category: 'Spices and Seasonings', price: 0, stock: 0 },
+      { id: 83, name: 'Mayonnaise', category: 'Sauces and Condiments', price: 0, stock: 0 },
+      { id: 84, name: 'Tomato Ketchup 4 litre', category: 'Sauces and Condiments', price: 0, stock: 0 },
+      { id: 85, name: 'Chilli Ketchup 4 Litre', category: 'Sauces and Condiments', price: 0, stock: 0 },
+      { id: 86, name: 'B.B.Q Sauce', category: 'Sauces and Condiments', price: 0, stock: 0 },
+      { id: 87, name: 'Pizza Sauce', category: 'Sauces and Condiments', price: 0, stock: 0 },
+      { id: 88, name: 'Air Freshener', category: 'Supplies', price: 0, stock: 0 },
+      { id: 89, name: 'Iron Sponge', category: 'Supplies', price: 0, stock: 0 },
+      { id: 90, name: 'Lemon Bar Soap', category: 'Supplies', price: 0, stock: 0 },
+      { id: 91, name: 'Sponge Foam', category: 'Supplies', price: 0, stock: 0 },
+      { id: 92, name: 'Pizza Box (Small)', category: 'Packaging', price: 0, stock: 0 },
+      { id: 93, name: 'Pizza Box (Medium)', category: 'Packaging', price: 0, stock: 0 },
+      { id: 94, name: 'Pizza Box (Large)', category: 'Packaging', price: 0, stock: 0 },
+      { id: 95, name: 'Pizza Box (XL)', category: 'Packaging', price: 0, stock: 0 },
+      { id: 96, name: 'Food Bag (large)', category: 'Packaging', price: 0, stock: 0 },
+      { id: 97, name: 'Food Bag (Small)', category: 'Packaging', price: 0, stock: 0 },
+      { id: 98, name: 'Zinger Box', category: 'Packaging', price: 0, stock: 0 },
+      { id: 99, name: 'F1 Paking', category: 'Packaging', price: 0, stock: 0 },
+      { id: 100, name: 'F1 Lid', category: 'Packaging', price: 0, stock: 0 },
+      { id: 101, name: 'F2 Paking', category: 'Packaging', price: 0, stock: 0 },
+      { id: 102, name: 'F2 lid', category: 'Packaging', price: 0, stock: 0 },
+      { id: 103, name: 'Stapler pin', category: 'Supplies', price: 0, stock: 0 },
+      { id: 104, name: 'Pizza Table', category: 'Packaging', price: 0, stock: 0 },
+      { id: 105, name: 'National Salt', category: 'Ingredients', price: 0, stock: 0 },
+      { id: 106, name: 'Medda Gattu', category: 'Ingredients', price: 0, stock: 0 },
+      { id: 107, name: 'Coconut Milk Powder', category: 'Ingredients', price: 0, stock: 0 },
+      { id: 108, name: 'Pikle', category: 'Ingredients', price: 0, stock: 0 },
+      { id: 109, name: '345 ML 7UP', category: 'Beverages', price: 0, stock: 0, packSize: 6 },
+      { id: 139, name: '500 ML 7UP', category: 'Beverages', price: 0, stock: 0, packSize: 6 },
+      { id: 111, name: '1000 ML 7UP', category: 'Beverages', price: 0, stock: 0, packSize: 6 },
+      { id: 113, name: '1500 ML 7Up', category: 'Beverages', price: 0, stock: 0, packSize: 6 },
+      { id: 110, name: '345 ML Dew', category: 'Beverages', price: 0, stock: 0, packSize: 6 },
+      { id: 112, name: '500 ML Dew', category: 'Beverages', price: 0, stock: 0, packSize: 6 },
+      { id: 140, name: '1000 ML Dew', category: 'Beverages', price: 0, stock: 0, packSize: 6 },
+      { id: 141, name: '1500 ML Dew', category: 'Beverages', price: 0, stock: 0, packSize: 6 },
+      { id: 114, name: 'Tabasco sauce', category: 'Sauces and Condiments', price: 0, stock: 0 },
+      { id: 115, name: 'Fries Bucket', category: 'Packaging', price: 0, stock: 0 },
+      { id: 116, name: 'Chilli Sauce Kane', category: 'Supplies', price: 0, stock: 0 },
+      { id: 117, name: 'sabize Illachi', category: 'Spices and Seasonings', price: 0, stock: 0 },
+      { id: 118, name: 'Gas Cylinder', category: 'Supplies', price: 0, stock: 0 },
+      { id: 119, name: 'Black Paper Topping', category: 'Spices and Seasonings', price: 0, stock: 0 },
+      { id: 120, name: 'Butter', category: 'Ingredients', price: 0, stock: 0 },
+      { id: 121, name: 'Shopper', category: 'Supplies', price: 0, stock: 0 },
+      { id: 122, name: 'Handle Shopper', category: 'Supplies', price: 0, stock: 0 },
+      { id: 123, name: 'Rooh Afza', category: 'Ingredients', price: 0, stock: 0 },
+      { id: 124, name: 'Parking Token', category: 'Supplies', price: 0, stock: 0 },
+      { id: 125, name: 'Chicken 8 Cut', category: 'Chicken Items', price: 0, stock: 0 },
+      { id: 126, name: 'Whole Chicken', category: 'Chicken Items', price: 0, stock: 0 },
+      { id: 127, name: 'Chicken Boneless', category: 'Chicken Items', price: 0, stock: 0 },
+      { id: 128, name: 'Hot Shot Basket', category: 'Supplies', price: 0, stock: 0 },
+      { id: 129, name: 'Wings Baket', category: 'Supplies', price: 0, stock: 0 },
+      { id: 130, name: 'Hanging Card Anniversary', category: 'Supplies', price: 0, stock: 0 },
+      { id: 131, name: 'Hot Shot Lid', category: 'Supplies', price: 0, stock: 0 },
+      { id: 132, name: 'Vage Cheese', category: 'Toppings and Cheese', price: 0, stock: 0 },
+      { id: 133, name: 'Soya Sauce', category: 'Sauces and Condiments', price: 0, stock: 0 },
+      { id: 134, name: 'Dalda Oil 4.5 Ltr', category: 'Ingredients', price: 0, stock: 0 },
+      { id: 135, name: 'Dalda Oil 3 Ltr', category: 'Ingredients', price: 0, stock: 0 },
+      { id: 136, name: 'Blueberry Syrup', category: 'Ingredients', price: 0, stock: 0 },
+      { id: 137, name: 'Bason', category: 'Ingredients', price: 0, stock: 0 },
+      { id: 138, name: 'cream 1 Kg', category: 'Ingredients', price: 0, stock: 0 },
+      { id: 146, name: 'Disposable Fork', category: 'Packaging', price: 0, stock: 0 },
+      { id: 147, name: 'Strawberry Syrup', category: 'Ingredients', price: 0, stock: 0 },
+      { id: 148, name: 'Filling Tin Strawberry & BlueBerry', category: 'Ingredients', price: 0, stock: 0 },
+      { id: 149, name: 'Oil Tin', category: 'Supplies', price: 0, stock: 0 },
+      { id: 150, name: 'Prime Gold', category: 'Ingredients', price: 0, stock: 0 }
+    ];
+
+    let selectedItems = [];
+    let itemToDelete = null;
+    const DAILY_DEMAND_KEY = 'dailyInventoryDemand';
+    let dailyDemand = [];
+
+    // Utility Functions
+    function showNotification(message, duration = 3000) {
+      const notification = document.getElementById('notification');
+      notification.textContent = message;
+      notification.style.display = 'block';
+      setTimeout(() => notification.style.display = 'none', duration);
+    }
+
+    function debounce(func, wait) {
+      let timeout;
+      return function(...args) {
+        clearTimeout(timeout);
+        timeout = setTimeout(() => func.apply(this, args), wait);
+      };
+    }
+
+    function trapFocus(modal) {
+      const focusableElements = modal.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+      const firstElement = focusableElements[0];
+      const lastElement = focusableElements[focusableElements.length - 1];
+
+      modal.addEventListener('keydown', function(e) {
+        if (e.key === 'Tab') {
+          if (e.shiftKey && document.activeElement === firstElement) {
+            e.preventDefault();
+            lastElement.focus();
+          } else if (!e.shiftKey && document.activeElement === lastElement) {
+            e.preventDefault();
+            firstElement.focus();
+          }
+        }
+      });
+      firstElement.focus();
+    }
+
+    // DOM Ready
+    document.addEventListener('DOMContentLoaded', function() {
+      try {
+        loadAndCheckDailyDemand();
+        renderInventoryTable();
+        updateStockSummary();
+        renderDemandTable();
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('demandDate').value = today;
+        document.getElementById('inventorySearch').addEventListener('input', debounce(filterInventoryItems, 300));
+        document.getElementById('demandSearch').addEventListener('input', debounce(filterDemandItems, 300));
+      } catch (error) {
+        console.error('Error initializing app:', error);
+        showNotification('Failed to initialize the application.');
+      }
+    });
+
+    // Daily Demand Functions
+    function loadAndCheckDailyDemand() {
+      try {
+        const storedData = localStorage.getItem(DAILY_DEMAND_KEY);
+        if (storedData) {
+          const parsedData = JSON.parse(storedData);
+          const now = new Date().getTime();
+          if (now - parsedData.timestamp > 86400000) {
+            localStorage.removeItem(DAILY_DEMAND_KEY);
+            dailyDemand = [];
+          } else {
+            dailyDemand = parsedData.demands;
+          }
+        }
+        updateDailyDemandUI();
+      } catch (error) {
+        console.error('Error loading daily demand:', error);
+        showNotification('Failed to load daily demand data.');
+      }
+    }
+    
+    function updateDailyDemandUI() {
+      document.getElementById('dailyTotalCount').textContent = dailyDemand.length;
+    }
+
+    function saveCurrentDemandToDaily() {
+      try {
+        if (selectedItems.length === 0) return;
+        loadAndCheckDailyDemand();
+        selectedItems.forEach(newItem => {
+          if (!newItem.id || !newItem.name || !newItem.category) {
+            console.warn(`Invalid demand item: ${JSON.stringify(newItem)}`);
+            return;
+          }
+          const existingItem = dailyDemand.find(i => i.id === newItem.id);
+          if (existingItem) {
+            existingItem.quantity = (existingItem.quantity || 0) + 1; // Default to 1 if no quantity
+          } else {
+            dailyDemand.push({ ...newItem, quantity: 1 }); // Default quantity to 1
+          }
+        });
+        const dataToStore = {
+          timestamp: new Date().getTime(),
+          demands: dailyDemand
+        };
+        localStorage.setItem(DAILY_DEMAND_KEY, JSON.stringify(dataToStore));
+        updateDailyDemandUI();
+        showNotification(`Added to daily demand. Total unique items: ${dailyDemand.length}`);
+        selectedItems = [];
+        renderDemandTable();
+      } catch (error) {
+        console.error('Error saving daily demand:', error);
+        showNotification('Failed to save daily demand. LocalStorage may be full.');
+      }
+    }
+
+    function printTotalDailyDemand() {
+      if (dailyDemand.length === 0) {
+        showNotification('There is no accumulated demand for today.');
+        return;
+      }
+      populateAndShowPrintModal(dailyDemand, 'Total Daily Demand Report', new Date().toLocaleDateString(), null);
+    }
+
+    function clearDailyDemand() {
+      if (confirm('Are you sure you want to clear all accumulated daily demand data? This cannot be undone.')) {
+        try {
+          localStorage.removeItem(DAILY_DEMAND_KEY);
+          dailyDemand = [];
+          updateDailyDemandUI();
+          showNotification('Daily demand data has been cleared.');
+        } catch (error) {
+          console.error('Error clearing daily demand:', error);
+          showNotification('Failed to clear daily demand data.');
+        }
+      }
+    }
+
+    function openEditDailyDemandModal() {
+      if (dailyDemand.length === 0) {
+        showNotification('No daily demand items to edit.');
+        return;
+      }
+      renderEditDailyDemandList();
+      const modal = document.getElementById('editDailyDemandModal');
+      modal.style.display = 'flex';
+      trapFocus(modal);
+    }
+
+    function renderEditDailyDemandList() {
+      try {
+        const container = document.getElementById('editDailyDemandList');
+        container.innerHTML = '';
+        dailyDemand.forEach(item => {
+          const div = document.createElement('div');
+          div.className = 'item';
+          div.style.marginBottom = '0.5rem';
+          div.style.padding = '0.5rem';
+          div.style.backgroundColor = '#ff5f5';
+          div.style.borderRadius = '6px';
+          const quantityDisplay = item.packSize ? `${item.quantity} pack${item.quantity * item.packSize !== 1 ? 's' : ''} (${item.quantity * item.packSize} bottle${item.quantity * item.packSize !== 1 ? 's' : ''})` : item.quantity;
+          div.innerHTML = `
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <strong>${item.name}</strong>
+                <div style="font-size: 0.8rem; color: var(--gray);">${item.category}</div>
+              </div>
+              <div class="action-buttons">
+                <button class="danger small" onclick="updateDailyDemandQuantity(${item.id}, -1)" aria-label="Decrease quantity of ${item.name}">-</button>
+                <span class="order-qty">${quantityDisplay}</span>
+                <button class="success small" onclick="updateDailyDemand(${item.id}, 1)" aria-label="Increase quantity of ${item.name}">+</button>
+                <button class="danger small" onclick="removeDailyDemandItem(${item.id})" aria-label="Remove ${item.name} from daily demand">Remove</button>
+              </div>
+            </div>
+          `;
+          container.appendChild(div);
+        });
+      } catch (error) {
+        console.error('Error rendering edit daily demand list:', error);
+        showNotification('Failed to render edit daily demand list.');
+      }
+    }
+
+    function updateDailyDemandQuantity(itemId, change) {
+      const item = dailyDemand.find(i => i.id === itemId);
+      if (!item) return;
+      item.quantity = Math.max(0, item.quantity + change);
+      if (item.quantity === 0) {
+        dailyDemand = dailyDemand.filter(i => i.id !== itemId);
+      }
+      renderEditDailyDemandList();
+      updateDailyDemandUI();
+    }
+
+    function removeDailyDemandItem(id) {
+      dailyDemand = dailyDemand.filter(i => i.id !== id);
+      renderEditDailyDemandList();
+      updateDailyDemandUI();
+    }
+
+    function saveDailyDemandChanges() {
+      try {
+        const dataToStore = {
+          timestamp: new Date().getTime(),
+          demands: dailyDemand
+        };
+        localStorage.setItem(DAILY_DEMAND_KEY, JSON.stringify(dataToStore));
+        updateDailyDemandUI();
+        showNotification('Daily demand changes saved successfully.');
+        closeModal('editDailyDemandModal');
+      } catch (error) {
+        console.error('Error saving daily demand changes:', error);
+        showNotification('Error saving daily demand changes.');
+      }
+    }
+
+    // Inventory Management
+    function renderInventoryTable() {
+      try {
+        const table = document.querySelector('#inventoryTable tbody');
+        table.innerHTML = '';
+        menu.forEach(item => {
+          const row = document.createElement('tr');
+          row.setAttribute('data-id', item.id);
+          row.innerHTML = `
+            <td>${item.name}</td>
+            <td>${item.category}</td>
+            <td>Rs ${item.price.toFixed(2)}</td>
+            <td>
+              <span class="${item.stock < 0 ? 'badge-danger' : item.stock < 50 ? 'badge-warning' : 'badge-success'}">
+                ${item.packSize ? `${item.stock} pack${item.stock !== 1 ? 's' : ''} (${item.stock * item.packSize} bottle${item.stock * item.packSize !== 1 ? 's' : ''})` : item.stock}
+              </span>
+            </td>
+          `;
+          table.appendChild(row);
+        });
+      } catch (error) {
+        console.error('Error rendering inventory table:', error);
+        showNotification('Failed to render inventory table.');
+      }
+    }
+
+    function updateStockSummary() {
+      try {
+        const totalItems = menu.length;
+        const totalPrice = menu.reduce((sum, item) => sum + (item.price * (item.packSize ? item.stock * item.packSize : item.stock)), 0);
+        const inStockItems = menu.filter(item => item.stock > 0).length;
+        const lowStockItems = menu.filter(item => item.stock > 0 && item.stock < 50).length;
+        const outOfStockItems = menu.filter(item => item.stock === 0).length;
+        document.getElementById('totalItems').textContent = totalItems;
+        document.getElementById('totalPrice').textContent = `Rs ${totalPrice.toFixed(2)}`;
+        document.getElementById('inStockItems').textContent = inStockItems;
+        document.getElementById('lowStockItems').textContent = lowStockItems;
+        document.getElementById('outOfStockItems').textContent = outOfStockItems;
+      } catch (error) {
+        console.error('Error updating stock summary:', error);
+        showNotification('Failed to update stock summary.');
+      }
+    }
+
+    function filterInventoryItems() {
+      try {
+        const searchTerm = document.getElementById('inventorySearch').value.toLowerCase();
+        const rows = document.querySelectorAll('#inventoryTable tbody tr');
+        rows.forEach(row => {
+          const name = row.cells[0].textContent.toLowerCase();
+          const category = row.cells[1].textContent.toLowerCase();
+          row.style.display = name.includes(searchTerm) || category.includes(searchTerm) ? '' : 'none';
+        });
+      } catch (error) {
+        console.error('Error filtering inventory items:', error);
+        showNotification('Failed to filter inventory items.');
+      }
+    }
+
+    function filterDemandItems() {
+      try {
+        const searchTerm = document.getElementById('demandSearch').value.toLowerCase();
+        const rows = document.querySelectorAll('#demandTable tbody tr');
+        rows.forEach(row => {
+          const name = row.cells[0].textContent.toLowerCase();
+          const item = menu.find(i => i.name.toLowerCase() === name);
+          const category = item ? item.category.toLowerCase() : '';
+          row.style.display = name.includes(searchTerm) || category.includes(searchTerm) ? '' : 'none';
+        });
+      } catch (error) {
+        console.error('Error filtering demand items:', error);
+        showNotification('Failed to filter demand items.');
+      }
+    }
+
+    // Item CRUD Operations
+    function openAddItemModal() {
+      document.getElementById('itemModalTitle').textContent = 'Add New Item';
+      document.getElementById('itemForm').reset();
+      document.getElementById('itemId').value = '';
+      const modal = document.getElementById('itemModal');
+      modal.style.display = 'flex';
+      trapFocus(modal);
+    }
+
+    function editItem(id) {
+      const item = menu.find(i => i.id === id);
+      if (!item) return;
+      document.getElementById('itemModalTitle').textContent = 'Edit Item';
+      document.getElementById('itemId').value = item.id;
+      document.getElementById('itemName').value = item.name;
+      document.getElementById('itemCategory').value = item.category;
+      document.getElementById('itemPrice').value = item.price;
+      document.getElementById('itemStock').value = item.stock;
+      const modal = document.getElementById('itemModal');
+      modal.style.display = 'flex';
+      trapFocus(modal);
+    }
+
+    function handleItemFormSubmit(event) {
+      event.preventDefault();
+      try {
+        const id = document.getElementById('itemId').value;
+        const name = document.getElementById('itemName').value.trim();
+        const category = document.getElementById('itemCategory').value.trim();
+        const price = parseFloat(document.getElementById('itemPrice').value);
+        const stock = parseInt(document.getElementById('itemStock').value);
+        if (!name || !category || isNaN(price) || isNaN(stock) || price < 0 || stock < 0) {
+          showNotification('Please enter valid values for all fields.');
+          return;
+        }
+        const packSize = category === 'Beverages' ? 6 : null;
+        if (id) {
+          const index = menu.findIndex(i => i.id === parseInt(id));
+          if (index !== -1) {
+            menu[index] = { id: parseInt(id), name, category, price, stock, packSize };
+          }
+        } else {
+          const newId = menu.length ? Math.max(...menu.map(i => i.id)) + 1 : 1;
+          menu.push({ id: newId, name, category, price, stock, packSize });
+        }
+        renderInventoryTable();
+        updateStockSummary();
+        renderDemandTable();
+        closeModal('itemModal');
+      } catch (error) {
+        console.error('Error saving item:', error);
+        showNotification('Failed to save item.');
+      }
+    }
+
+    function promptDeleteItem(id) {
+      const item = menu.find(i => i.id === id);
+      if (!item) return;
+      itemToDelete = id;
+      document.getElementById('deleteMessage').textContent = `Are you sure you want to delete "${item.name}"?`;
+      const modal = document.getElementById('deleteModal');
+      modal.style.display = 'flex';
+      trapFocus(modal);
+    }
+
+    function confirmDelete() {
+      if (!itemToDelete) return;
+      try {
+        menu = menu.filter(i => i.id !== itemToDelete);
+        selectedItems = selectedItems.filter(i => i.id !== itemToDelete);
+        dailyDemand = dailyDemand.filter(i => i.id !== itemToDelete);
+        saveCurrentDemandToDaily();
+        renderInventoryTable();
+        updateStockSummary();
+        renderDemandTable();
+        renderSelectedItems();
+        closeModal('deleteModal');
+        itemToDelete = null;
+      } catch (error) {
+        console.error('Error deleting item:', error);
+        showNotification('Failed to delete item.');
+      }
+    }
+
+    // Demand Generation
+    function renderDemandTable() {
+      try {
+        const table = document.querySelector('#demandTable tbody');
+        table.innerHTML = '';
+        menu.forEach(item => {
+          const row = document.createElement('tr');
+          row.setAttribute('data-id', item.id);
+          const stockDisplay = item.packSize ? `${item.stock} pack${item.stock !== 1 ? 's' : ''} (${item.stock * item.packSize} bottle${item.stock * item.packSize !== 1 ? 's' : ''})` : item.stock;
+          row.innerHTML = `
+            <td>${item.name}</td>
+            <td>${stockDisplay}</td>
+            <td>
+              ${selectedItems.some(i => i.id === item.id) ? '<span>Added</span>' : `<button class="primary small" onclick="addToDemand(${item.id})" aria-label="Add ${item.name} to demand">Add</button>`}
+            </td>
+          `;
+          table.appendChild(row);
+        });
+        renderSelectedItems();
+      } catch (error) {
+        console.error('Error rendering demand table:', error);
+        showNotification('Failed to render demand table.');
+      }
+    }
+
+    function addToDemand(id) {
+      const item = menu.find(i => i.id === id);
+      if (!item) return;
+      if (!selectedItems.some(i => i.id === id)) {
+        selectedItems.push({ ...item, quantity: 1 }); // Default quantity to 1
+        renderDemandTable();
+        renderSelectedItems();
+      }
+    }
+
+    function updateDemandQuantity(id) {
+      // This function is no longer needed since we removed the quantity input
+    }
+
+    function updateQuantity(id, change) {
+      const item = selectedItems.find(i => i.id === id);
+      if (!item) return;
+      item.quantity = Math.max(0, item.quantity + change);
+      if (item.quantity === 0) {
+        selectedItems = selectedItems.filter(i => i.id !== id);
+      }
+      renderSelectedItems();
+      renderDemandTable();
+      const qtyInput = document.getElementById(`demandQty-${id}`);
+      if (qtyInput) qtyInput.value = item.quantity;
+    }
+
+    function renderSelectedItems() {
+      try {
+        const container = document.getElementById('selectedItemsList');
+        container.innerHTML = '';
+        if (selectedItems.length === 0) return;
+        const heading = document.createElement('h3');
+        heading.textContent = 'Current Selected Items';
+        container.appendChild(heading);
+        selectedItems.forEach(item => {
+          const div = document.createElement('div');
+          div.className = 'item';
+          div.style.marginBottom = '0.5rem';
+          div.style.padding = '0.5rem';
+          div.style.backgroundColor = '#f5f5f5';
+          div.style.borderRadius = '6px';
+          const quantityDisplay = item.packSize ? `${item.quantity} pack${item.quantity !== 1 ? 's' : ''} (${item.quantity * item.packSize} bottle${item.quantity * item.packSize !== 1 ? 's' : ''})` : item.quantity;
+          div.innerHTML = `
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <strong>${item.name}</strong>
+                <div style="font-size: 0.8rem; color: var(--gray);">${item.category}</div>
+              </div>
+              <div class="order-controls">
+                <button class="danger small" onclick="updateQuantity(${item.id}, -1)" aria-label="Decrease quantity of ${item.name}">-</button>
+                <input type="number" id="currentQty-${item.id}" class="custom-qty-input" value="${item.quantity}" min="0" aria-label="Quantity for ${item.name}" onchange="updateQuantity(${item.id}, parseInt(this.value) - ${item.quantity})">
+                <button class="success small" onclick="updateQuantity(${item.id}, 1)" aria-label="Increase quantity of ${item.name}">+</button>
+              </div>
+            </div>
+          `;
+          container.appendChild(div);
+        });
+      } catch (error) {
+        console.error('Error rendering selected items:', error);
+        showNotification('Failed to render selected items.');
+      }
+    }
+
+    function saveDemandAsPDF() {
+      if (selectedItems.length === 0) {
+        showNotification('Please select items to generate demand.');
+        return;
+      }
+      saveCurrentDemandToDaily();
+      try {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        doc.text('Store Demand Report', 14, 20);
+        doc.text(`Date: ${document.getElementById('demandDate').value}`, 14, 30);
+        doc.text(`Projection Days: ${document.getElementById('demandDays').value}`, 14, 40);
+        doc.autoTable({
+          head: [['Item', 'Category', 'Quantity']],
+          body: selectedItems.map(item => [
+            item.name,
+            item.category,
+            item.packSize ? `${item.quantity} packs (${item.quantity * item.packSize} bottles)` : item.quantity
+          ]),
+          startY: 50
+        });
+        doc.save('demand-report.pdf');
+      } catch (error) {
+        console.error('Error generating PDF:', error);
+        showNotification('Failed to generate PDF.');
+      }
+    }
+
+    function printDemand() {
+      if (selectedItems.length === 0) {
+        showNotification('Please select items to generate demand.');
+        return;
+      }
+      const validItems = selectedItems.filter(item => item.quantity > 0);
+      if (validItems.length === 0) {
+        showNotification('Please enter quantities greater than 0 for selected items.');
+        return;
+      }
+      const date = document.getElementById('demandDate').value;
+      const days = document.getElementById('demandDays').value;
+      populateAndShowPrintModal(validItems, 'Current Demand Report', date, days);
+      saveCurrentDemandToDaily();
+    }
+
+    function populateAndShowPrintModal(items, reportTitle, date, projectionDays) {
+      try {
+        document.getElementById('printModalTitle').textContent = reportTitle;
+        document.getElementById('printReportTitle').textContent = reportTitle;
+        document.getElementById('printDate').textContent = date;
+        document.getElementById('printGenerated').textContent = new Date().toLocaleString();
+        const projectionEl = document.querySelector('.print-meta-projection');
+        if (projectionDays) {
+          document.getElementById('printDays').textContent = projectionDays;
+          projectionEl.style.display = 'block';
+        } else {
+          projectionEl.style.display = 'none';
+        }
+        const tableBody = document.getElementById('printTableBody');
+        tableBody.innerHTML = '';
+        items.forEach(item => {
+          const row = document.createElement('tr');
+          const quantityDisplay = item.packSize ? `${item.quantity} pack${item.quantity !== 1 ? 's' : ''} (${item.quantity * item.packSize} bottle${item.quantity * item.packSize !== 1 ? 's' : ''})` : item.quantity;
+          row.innerHTML = `
+            <td style="padding: 0.75rem; text-align: left; border-bottom: 1px solid #e0e0e0;">${item.name}</td>
+            <td style="padding: 0.75rem; text-align: left; border-bottom: 1px solid #e0e0e0;">${item.category}</td>
+            <td style="padding: 0.75rem; text-align: right; border-bottom: 1px solid #e0e0e0;">${quantityDisplay}</td>
+          `;
+          tableBody.appendChild(row);
+        });
+        const modal = document.getElementById('printModal');
+        modal.style.display = 'flex';
+        trapFocus(modal);
+      } catch (error) {
+        console.error('Error populating print modal:', error);
+        showNotification('Failed to populate print modal.');
+      }
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).style.display = 'none';
+    }
+  </script>
+</html>
+
